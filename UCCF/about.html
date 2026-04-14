@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - UCCF</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f3460;
+            --secondary: #d4af37;
+            --accent: #4a3728;
+            --bg-light: #f8f7f4;
+            --bg-dark: #1a1a2e;
+            --text-dark: #2c3e50;
+            --text-light: #f0f0f0;
+            --glass: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-dark);
+            background: var(--bg-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* SCROLL PROGRESS INDICATOR */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            width: 0%;
+            z-index: 9999;
+            transition: width 0.1s ease;
+        }
+
+        /* NAVBAR */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 1rem 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.4s ease;
+            background: transparent;
+        }
+
+        nav.scrolled {
+            background: rgba(15, 52, 96, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--secondary);
+            letter-spacing: 1px;
+            animation: fadeIn 0.8s ease 0.2s both;
+        }
+
+        .nav-links {
+            display: none;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links.active {
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: 70px;
+            left: 0;
+            right: 0;
+            background: rgba(15, 52, 96, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            gap: 1.5rem;
+            animation: slideDown 0.4s ease;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            position: relative;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .hamburger {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 28px;
+            height: 22px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 100%;
+            height: 3px;
+            background: var(--text-light);
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: translateY(9px) rotate(45deg);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: translateY(-9px) rotate(-45deg);
+        }
+
+        /* HERO SECTION */
+        .hero {
+            position: relative;
+            height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            margin-top: 60px;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(83, 52, 131, 0.1) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            padding: 2rem;
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+            animation: slideUp 0.8s ease 0.4s both;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            opacity: 0.95;
+            animation: slideUp 0.8s ease 0.6s both;
+            font-weight: 300;
+        }
+
+        /* CONTENT SECTIONS */
+        .section {
+            padding: 6rem 2rem;
+            background: white;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .section:nth-child(even) {
+            background: var(--bg-light);
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                padding: 4rem 2rem;
+            }
+        }
+
+        .section-image {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            animation: fadeInLeft 0.8s ease;
+        }
+
+        .section-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .section-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .section-content {
+            animation: fadeInRight 0.8s ease;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+        }
+
+        .section-content h3 {
+            color: var(--secondary);
+            font-size: 1.3rem;
+            margin: 1.5rem 0 1rem 0;
+            font-weight: 700;
+        }
+
+        .section-content p {
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+
+        /* VALUES SECTION */
+        .values {
+            padding: 6rem 2rem;
+            background: white;
+        }
+
+        .values-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .value-card {
+            padding: 2.5rem;
+            background: linear-gradient(135deg, var(--bg-light) 0%, white 100%);
+            border-radius: 15px;
+            border: 2px solid transparent;
+            transition: all 0.4s ease;
+            animation: fadeIn 0.8s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .value-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--secondary);
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.2);
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.05) 0%, rgba(83, 52, 131, 0.05) 100%);
+        }
+
+        .value-card h4 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .value-card p {
+            color: var(--text-dark);
+            line-height: 1.8;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: 2px solid var(--secondary);
+            background: transparent;
+            color: var(--primary);
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--secondary);
+            transition: left 0.4s ease;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+
+        .btn:hover {
+            color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn.primary {
+            background: var(--secondary);
+            color: var(--primary);
+            border-color: var(--secondary);
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 4rem 2rem 2rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .footer-section p, .footer-section a {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a:hover {
+            color: var(--secondary);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icons a {
+            width: 40px;
+            height: 40px;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            margin: 0;
+        }
+
+        .social-icons a:hover {
+            background: var(--secondary);
+            color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .scroll-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 100px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: var(--primary);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 998;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .scroll-to-top.show {
+            display: flex;
+            animation: slideUp 0.4s ease;
+        }
+
+        .scroll-to-top:hover {
+            transform: rotate(180deg) scale(1.1);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, -20px); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 1rem 1.5rem; }
+            .nav-links.active { top: 60px; padding: 1.5rem; gap: 1rem; }
+            .section { padding: 4rem 1.5rem; }
+            .values { padding: 4rem 1.5rem; }
+            .hero { margin-top: 50px; }
+            .scroll-to-top { width: 45px; height: 45px; right: 80px; font-size: 1.2rem; }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 2rem; }
+            .section-title { font-size: 1.8rem; }
+            .value-card { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scroll-progress"></div>
+
+    <nav id="navbar">
+         <div class="main-nav"> 
+            <div class="logo" style="display:flex; align-items:center;">
+            <img src="uccf01.png" alt="UCCF Logo" style="width:50px; height:auto;">
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <a href="index.html">Home</a>
+            <a href="#vision">Our Vision</a>
+            <a href="#values">Our Values</a>
+            <a href="contact.html">Contact</a>
+        </ul>
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>About UCCF</h1>
+            <p>Love and Unity in Christ.</p>
+        </div>
+    </section>
+
+    <section class="section" id="vision">
+        <div class="section-image reveal">
+            <img src="img3.jpg" alt="Our Vision">
+        </div>
+        <div class="section-content reveal">
+            <h2 class="section-title">Our Vision</h2>
+            <p>Establish God's kingdom in the University of Medical Sciences, Ondo State by bringing christians
+                together as one body of love, therby raising an army of no religious boundaries
+                throught the word, prayer and through worship.</p>
+            <p>Witness for Christ, reaching out to the people of Ondo and bringing the lost
+                into a life of dominion and power in christ.</p>
+             <p>Create a platform for self-discovery and empowerment and empowerment of youths 
+                to become future leaders and mentors in all spheres of life.</p>
+            <a href="https://www.instagram.com/p/DUSkxxNjQdp/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==" class="btn primary">Get Involved</a>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-content reveal">
+            <h2 class="section-title">Our Mission</h2>
+            <p>Assemble all christians students on campus for inward spiritual growth toward maturity and 
+                outward expression of faith in Jesus Christ.
+            </p>
+            <p>Point persons in community toward faith in God through Jesus Christ as our saviour and lord, and guide them in christian 
+                growth and discipleship.
+            </p>
+            <p>Lead others to responsible church memberships; involve students and campus community members in local churches 
+                both to minister and be ministered to; in order to lead, grow, and participate in the
+                larger context of the kingdom of God.
+            </p>
+        </div>
+        <div class="section-image reveal">
+            <img src="img4.jpg" alt="Our Mission">
+        </div>
+    </section>
+
+    <section class="values" id="values">
+        <div class="values-container">
+            <h2 class="section-title reveal" style="text-align: center; margin-bottom: 3rem;">Our Core Values</h2>
+            <div class="values-grid">
+                <div class="value-card reveal">
+                    <h4>Biblical Truth</h4>
+                    <p>We are anchored in God's Word. Everything we teach, believe, and practice flows from a deep commitment to biblical truth and sound doctrine.</p>
+                </div>
+                <div class="value-card reveal">
+                    <h4>Authentic Community</h4>
+                    <p>We believe in genuine relationships built on transparency, accountability, and mutual support. Real fellowship happens when we show up as our true selves.</p>
+                </div>
+                <div class="value-card reveal">
+                    <h4>Spiritual Growth</h4>
+                    <p>Our commitment is to help every believer mature in their faith journey. We provide teaching, mentorship, and resources for continuous spiritual development.</p>
+                </div>
+                <div class="value-card reveal">
+                    <h4>Kingdom Impact</h4>
+                    <p>We exist to equip young people to make a difference in their generation. We prepare ambassadors who will influence their workplaces, schools, and communities.</p>
+                </div>
+                <div class="value-card reveal">
+                    <h4>Prayer & Intercession</h4>
+                    <p>Prayer is the heartbeat of our community. We believe in the power of united intercession and depend on God's guidance for all we do.</p>
+                </div>
+                <div class="value-card reveal">
+                    <h4>Inclusive Love</h4>
+                    <p>Everyone is welcome here. We embrace diversity and extend the unconditional love of Christ to all who walk through our doors.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <button class="scroll-to-top" id="scrollToTop">↑</button>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About UCCF</h4>
+                <p>A vibrant community of believers dedicated to spiritual growth and kingdom advancement.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="about.html">About Us</a>
+                <a href="index.html#sermons">Sermons</a>
+                <a href="services.html">Service Times</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <div class="social-icons">
+                    <a href="https://www.facebook.com/share/1G3Kt288Sqn" aria-label="Facebook">f</a>
+                    <a href="https://www.instagram.com/p/DUSkxxNjQdp/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==" aria-label="Instagram">📷</a>
+                    <a href="https://t.me/c/1553194942/922" aria-label="Telegram">T</a>
+                    <a href="https://youtube.com/@uccffamily6516?si=tzEflPCRMLjWJJDt" aria-label="YouTube">▶</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 UCCF - Love and Unity in Christ. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        window.addEventListener('scroll', () => {
+            const scrollProgress = document.querySelector('.scroll-progress');
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (window.scrollY / scrollHeight) * 100;
+            scrollProgress.style.width = scrolled + '%';
+        });
+
+        const scrollToTopBtn = document.getElementById('scrollToTop');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                scrollToTopBtn.classList.add('show');
+            } else {
+                scrollToTopBtn.classList.remove('show');
+            }
+        });
+
+        scrollToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
